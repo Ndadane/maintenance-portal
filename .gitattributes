@@ -1,0 +1,5 @@
+# Normalise line endings so Windows (CRLF) vs Linux CI (LF) never shows phantom diffs.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.svg text

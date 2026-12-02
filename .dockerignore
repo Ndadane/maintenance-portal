@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/node_modules/
+frontend/
+.git/
+.vs/
+**/*.user
+**/appsettings.Local.json
+Dockerfile
+README.md

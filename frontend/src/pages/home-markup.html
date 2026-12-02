@@ -1,0 +1,551 @@
+<!-- Static landing-page markup, injected via dangerouslySetInnerHTML in HomePage.tsx.
+     Interactivity (nav toggle, tabs, FAQ, counters, reveal, CTA navigation) is wired
+     up from React. CTA destinations use data-nav attributes (intercepted in HomePage). -->
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="container nav-inner">
+    <a href="#top" class="brand">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      </span>
+      <span>Maintenance<b>Portal</b></span>
+    </a>
+    <div class="nav-links" id="homeNavLinks">
+      <a href="#problem">The problem</a>
+      <a href="#features">Features</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="nav-actions">
+      <a href="#cta" class="btn btn-primary">Get started</a>
+      <button class="nav-toggle" id="homeNavToggle" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-orb orb-1"></div>
+  <div class="hero-orb orb-2"></div>
+  <div class="container">
+    <div class="hero-grid-content">
+      <div class="reveal">
+        <span class="badge"><span class="dot"></span>Built for small landlords &middot; 2&ndash;15 units</span>
+        <h1 class="hero-title">Maintenance tracking with <span class="grad-text">tenant privacy</span> by design.</h1>
+        <p class="hero-sub">Replace text-message chaos with a clear, photo-backed record of every request. Track what's open versus resolved &mdash; and know that a new tenant never inherits the previous tenant's maintenance history.</p>
+        <div class="hero-cta">
+          <a data-nav="/login" class="btn btn-primary btn-lg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Sign in as Landlord
+          </a>
+          <a data-nav="/login" class="btn btn-secondary btn-lg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            I'm a Tenant
+          </a>
+        </div>
+        <div class="hero-meta">
+          <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Free to use</span>
+          <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>No credit card</span>
+          <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Photo evidence on every request</span>
+        </div>
+      </div>
+
+      <!-- Mock dashboard -->
+      <div class="mock reveal" style="transition-delay:.15s">
+        <div class="mock-glow"></div>
+        <div class="browser">
+          <div class="browser-bar">
+            <div class="browser-dots"><i></i><i></i><i></i></div>
+            <div class="browser-url">maintenance-portal.app/<b>landlord</b></div>
+          </div>
+          <div class="app">
+            <aside class="app-side">
+              <div class="mini-brand"><span class="mini-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>Portal</div>
+              <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Properties</div>
+              <div class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Requests</div>
+              <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>Tenants</div>
+              <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</div>
+              <div class="role-tag">Signed in as<br><b style="color:#fff;font-size:12px">Landlord &middot; J. Reyes</b></div>
+            </aside>
+            <main class="app-main">
+              <div class="app-head">
+                <h4>Maintenance Requests</h4>
+                <span class="pill-count">3 open</span>
+              </div>
+              <div class="req-list">
+                <div class="req">
+                  <div class="req-thumb" style="background-image:linear-gradient(135deg,#60a5fa,#818cf8)"></div>
+                  <div class="req-body">
+                    <div class="req-title">Leaking kitchen faucet</div>
+                    <div class="req-meta"><span class="unit">2B</span>&middot; Maple Court</div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+                    <span class="status open"><span class="d"></span>Open</span>
+                    <span class="req-comments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>4</span>
+                  </div>
+                </div>
+                <div class="req">
+                  <div class="req-thumb" style="background-image:linear-gradient(135deg,#fbbf24,#f97316)"></div>
+                  <div class="req-body">
+                    <div class="req-title">Broken bedroom window lock</div>
+                    <div class="req-meta"><span class="unit">1A</span>&middot; Maple Court</div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+                    <span class="status progress"><span class="d"></span>In progress</span>
+                    <span class="req-comments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>2</span>
+                  </div>
+                </div>
+                <div class="req">
+                  <div class="req-thumb" style="background-image:linear-gradient(135deg,#34d399,#10b981)"></div>
+                  <div class="req-body">
+                    <div class="req-title">Furnace not igniting</div>
+                    <div class="req-meta"><span class="unit">3C</span>&middot; Elm Row</div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+                    <span class="status open"><span class="d"></span>Open</span>
+                    <span class="req-comments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>7</span>
+                  </div>
+                </div>
+                <div class="req" style="opacity:.7">
+                  <div class="req-thumb" style="background-image:linear-gradient(135deg,#f472b6,#ec4899)"></div>
+                  <div class="req-body">
+                    <div class="req-title">Smoke detector replaced</div>
+                    <div class="req-meta"><span class="unit">2B</span>&middot; Maple Court</div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+                    <span class="status resolved"><span class="d"></span>Resolved</span>
+                    <span class="req-comments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>3</span>
+                  </div>
+                </div>
+              </div>
+            </main>
+          </div>
+        </div>
+
+        <div class="floating-card fc-1">
+          <span class="fc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+          <div class="fc-text"><b>Email alert sent</b><span>Status changed to &ldquo;In progress&rdquo;</span></div>
+        </div>
+        <div class="floating-card fc-2">
+          <span class="fc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+          <div class="fc-text"><b>Private by design</b><span>Tenant history never leaks</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- PROBLEM -->
+<section class="problem" id="problem">
+  <div class="container">
+    <div class="reveal">
+      <div class="eyebrow">The problem</div>
+      <h2 class="section-title">Today, maintenance lives in your text messages.</h2>
+      <p class="section-sub">For small landlords, every repair request becomes a thread of texts &mdash; scattered, unsearchable, and gone the moment you need the history. Maintenance Portal replaces that chaos with a single, structured record.</p>
+    </div>
+
+    <div class="problem-grid">
+      <div class="chat-card reveal">
+        <div class="chat-head">
+          <div class="chat-avatar">T</div>
+          <div><b>Alice &middot; Unit 2B</b><span>Text message &middot; Feb 14</span></div>
+        </div>
+        <div class="chat-msg them"><div class="bubble">Hi! The kitchen faucet is leaking pretty bad again</div></div>
+        <div class="chat-msg me"><div class="bubble">Thanks &mdash; I'll send someone. Can you send a pic?</div></div>
+        <div class="chat-msg them"><div class="bubble">*photo not delivered*</div></div>
+        <div class="chat-msg me"><div class="bubble">Did the plumber fix it last month or was that the bathroom?</div></div>
+        <div class="chat-broken">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          No photo trail. No status. No history. When Bob moves in next month, he'll inherit none of this context &mdash; but you've already lost track of it.
+        </div>
+      </div>
+
+      <ul class="pain-list reveal" style="transition-delay:.1s">
+        <li class="pain">
+          <span class="pain-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></span>
+          <div><b>No history, no photo trail</b><p>Photos vanish in chat threads. Months later you can't recall what was fixed, when, or what it looked like.</p></div>
+        </li>
+        <li class="pain">
+          <span class="pain-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+          <div><b>No way to see open vs. resolved</b><p>You scroll back through weeks of texts to figure out what's still outstanding. Things fall through the cracks.</p></div>
+        </li>
+        <li class="pain">
+          <span class="pain-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+          <div><b>No privacy between tenants</b><p>When a unit turns over, the new tenant shouldn't see the old tenant's maintenance history. Texts offer no such boundary.</p></div>
+        </li>
+        <li class="pain">
+          <span class="pain-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+          <div><b>No alerts when status changes</b><p>Tenants don't know a request moved forward until they text to ask. You answer the same question ten times.</p></div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="reveal center">
+      <div class="eyebrow">Everything in one place</div>
+      <h2 class="section-title">A complete record of every request</h2>
+      <p class="section-sub">From the first photo to the final &ldquo;resolved&rdquo; email, each maintenance request lives as a structured, searchable record &mdash; shared on a need-to-see basis.</p>
+    </div>
+
+    <div class="feat-grid">
+      <div class="feat reveal">
+        <div class="feat-ic ic-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+        <h3>Structured maintenance requests</h3>
+        <p>Every request is tied to a property, a unit, and the specific tenant occupancy that created it &mdash; not a free-floating text. Title, description, priority, and status, all in one place.</p>
+        <span class="feat-tag">request &rarr; assignment &rarr; unit</span>
+      </div>
+
+      <div class="feat reveal" style="transition-delay:.05s">
+        <div class="feat-ic ic-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+        <h3>Photo evidence, every time</h3>
+        <p>Tenants attach photos straight from their phone. Files upload directly to secure object storage &mdash; never clogging your inbox &mdash; with real size and type verified after upload.</p>
+        <span class="feat-tag">presigned uploads</span>
+      </div>
+
+      <div class="feat reveal" style="transition-delay:.1s">
+        <div class="feat-ic ic-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <h3>Status &amp; priority tracking</h3>
+        <p>Landlords set status (Open, In Progress, Resolved) and priority on each request. The dashboard shows exactly what's outstanding at a glance &mdash; no more scrolling through chat.</p>
+        <span class="feat-tag">open &middot; in progress &middot; resolved</span>
+      </div>
+
+      <div class="feat reveal" style="transition-delay:.15s">
+        <div class="feat-ic ic-sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <h3>Comment threads per request</h3>
+        <p>Back-and-forth about a repair stays attached to that request &mdash; not buried in a separate text thread. Comments follow the same visibility rules as the request itself.</p>
+        <span class="feat-tag">reusable authz</span>
+      </div>
+
+      <div class="feat reveal" style="transition-delay:.2s">
+        <div class="feat-ic ic-emerald"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+        <h3>Automatic email alerts</h3>
+        <p>The moment a request's status changes, the tenant gets an email &mdash; sent in the background, so the action never waits on the mail server. No more &ldquo;did you see my text?&rdquo;</p>
+        <span class="feat-tag">background queue</span>
+      </div>
+
+      <div class="feat reveal" style="transition-delay:.25s">
+        <div class="feat-ic ic-rose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <h3>Privacy between tenants</h3>
+        <p>Access is tied to a tenant's occupancy period, not the unit. When a unit turns over, the new tenant cannot see the previous tenant's requests &mdash; while the landlord keeps the full history.</p>
+        <span class="feat-tag">temporal authz</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVACY -->
+<section class="privacy" id="privacy">
+  <div class="container">
+    <div class="reveal">
+      <div class="eyebrow">The differentiator</div>
+      <h2 class="section-title" style="color:#fff">A new tenant never inherits the last tenant's history.</h2>
+      <p class="section-sub">This is the hardest problem Maintenance Portal solves &mdash; and the one no text-message workflow can. Occupancy is modeled as its own entity with move-in and move-out dates. Access is checked against that period, every single time.</p>
+    </div>
+
+    <div class="privacy-grid">
+      <div class="reveal">
+        <div class="privacy-points">
+          <div class="pp">
+            <span class="pp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <div><b>One source of truth</b><p>Each request belongs to a specific TenantAssignment &mdash; not a free-floating tenant ID that could drift out of sync with the unit.</p></div>
+          </div>
+          <div class="pp">
+            <span class="pp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+            <div><b>Derived &ldquo;active&rdquo; status</b><p>Whether a tenant is current is calculated from move-in/move-out dates &mdash; never a stored boolean that can silently drift out of sync with reality.</p></div>
+          </div>
+          <div class="pp">
+            <span class="pp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+            <div><b>Landlord keeps full history</b><p>The landlord's access is permanent &mdash; they retain the complete history of every unit they own, forever, exactly as they should.</p></div>
+          </div>
+          <div class="pp">
+            <span class="pp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg></span>
+            <div><b>Verified end-to-end</b><p>Tested with real accounts: after Alice moves out and Bob moves in, Bob gets a 404 on Alice's old request while the landlord sees the full record.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal" style="transition-delay:.1s">
+        <div class="timeline-card">
+          <h4>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg>
+            Unit 2B &mdash; occupancy timeline
+          </h4>
+          <p class="tc-sub">One unit, two tenants, two completely separate histories.</p>
+          <span class="tl-unit">Maple Court &middot; Unit 2B</span>
+
+          <div class="tl-row">
+            <div class="tl-avatar tl-alice">A</div>
+            <div class="tl-content">
+              <div class="tl-name">Alice</div>
+              <div class="tl-dates">Jan 2026 &rarr; Jun 2026</div>
+              <div class="tl-request">
+                <div class="ri">
+                  <span>Request &middot; Leaking kitchen faucet</span>
+                  <span class="tl-locked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Hidden from Bob</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tl-arrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+            Bob moves in July 2026. Alice's request is tied to her assignment &mdash; it does not follow the unit to Bob.
+          </div>
+
+          <div class="tl-row">
+            <div class="tl-avatar tl-bob">B</div>
+            <div class="tl-content">
+              <div class="tl-name">Bob</div>
+              <div class="tl-dates">Jul 2026 &rarr; Present</div>
+              <div class="tl-request">
+                <div class="ri">
+                  <span>Sees only his own requests</span>
+                  <span class="tl-visible"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Private</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tl-arrow" style="background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.3);color:#6ee7b7">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            The landlord retains full access to both tenants' history &mdash; permanently.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="problem" id="how" style="background:#fff">
+  <div class="container">
+    <div class="reveal center">
+      <div class="eyebrow">How it works</div>
+      <h2 class="section-title">Two roles, one shared record</h2>
+      <p class="section-sub">Landlords manage properties and resolve requests. Tenants report issues and follow progress. Both see exactly what they're supposed to &mdash; enforced on the server, not just hidden in the UI.</p>
+    </div>
+
+    <div class="how-tabs reveal">
+      <button class="how-tab active" data-tab="landlord">For Landlords</button>
+      <button class="how-tab" data-tab="tenant">For Tenants</button>
+    </div>
+
+    <div class="how-panel active" id="panel-landlord">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Add properties &amp; units</h3>
+        <p>Create your properties and the units under them. Assign a tenant to a unit by email &mdash; if they aren't registered yet, a tenant account is created automatically with a temporary password you relay once.</p>
+        <span class="step-who">Landlord action</span>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Review &amp; triage requests</h3>
+        <p>See every request across your portfolio with photos, priority, and status. Set status to In Progress when a contractor is on it, and Resolved when it's done. Filter by property, unit, or status.</p>
+        <span class="step-who">Landlord action</span>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Resolve &amp; notify</h3>
+        <p>The moment you mark a request Resolved, the tenant is emailed automatically &mdash; no extra step, no forgetting to text them. The full history stays on the unit forever for your records.</p>
+        <span class="step-who">Automatic</span>
+      </div>
+    </div>
+
+    <div class="how-panel" id="panel-tenant">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Sign in &amp; find your unit</h3>
+        <p>Your landlord assigns you to a unit by email. Sign in with the credentials they relayed, and you'll see exactly the unit you currently occupy &mdash; nothing more, nothing less.</p>
+        <span class="step-who">Tenant action</span>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Report with photos</h3>
+        <p>Open a maintenance request, describe the problem, and attach photos straight from your phone. They upload directly to secure storage &mdash; no email attachments, no quality loss.</p>
+        <span class="step-who">Tenant action</span>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Track &amp; comment</h3>
+        <p>Watch the status move from Open to In Progress to Resolved. Add comments to clarify details. You'll get an email the moment the status changes &mdash; and your history stays private to you.</p>
+        <span class="step-who">Tenant + automatic</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="reveal">
+        <div class="stat-num" data-target="15" data-suffix=" max">0</div>
+        <div class="stat-label">Rental units per portfolio</div>
+      </div>
+      <div class="reveal" style="transition-delay:.1s">
+        <div class="stat-num" data-target="3" data-suffix=" tiers">0</div>
+        <div class="stat-label">Request statuses tracked</div>
+      </div>
+      <div class="reveal" style="transition-delay:.2s">
+        <div class="stat-num" data-target="0" data-suffix=" leakage">0</div>
+        <div class="stat-label">Tenant history leakage</div>
+      </div>
+      <div class="reveal" style="transition-delay:.3s">
+        <div class="stat-num" data-target="100" data-suffix="%">0</div>
+        <div class="stat-label">Free-tier infrastructure</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROLES -->
+<section id="roles">
+  <div class="container">
+    <div class="reveal center">
+      <div class="eyebrow">Two sides of the same record</div>
+      <h2 class="section-title">Designed for both roles</h2>
+      <p class="section-sub">The landlord dashboard and the tenant view share one underlying record &mdash; each surface shows only what that role should see.</p>
+    </div>
+
+    <div class="roles-grid">
+      <div class="role-card role-landlord reveal">
+        <span class="role-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Landlord</span>
+        <h3>Manage your whole portfolio</h3>
+        <p>One view across every property and unit you own &mdash; with permanent history and full control over status and priority.</p>
+        <ul class="role-list">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Create properties, units, and assign tenants by email</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>See every request with photos, priority, and status</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Retain full unit history across tenant turnover, forever</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Trigger automatic tenant emails on every status change</li>
+        </ul>
+        <div class="role-deco"></div>
+      </div>
+
+      <div class="role-card role-tenant reveal" style="transition-delay:.1s">
+        <span class="role-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Tenant</span>
+        <h3>Report issues in seconds</h3>
+        <p>A focused view of just your unit and your requests &mdash; with photos, comments, and email alerts the moment things move forward.</p>
+        <ul class="role-list">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>File a request with photos directly from your phone</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Track status from Open to Resolved without texting to ask</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Comment on a request to add detail or context</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Keep your history private &mdash; never shared with the next tenant</li>
+        </ul>
+        <div class="role-deco"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="problem" id="faq">
+  <div class="container">
+    <div class="reveal center">
+      <div class="eyebrow">Questions</div>
+      <h2 class="section-title">Frequently asked</h2>
+    </div>
+    <div class="faq-wrap reveal">
+      <div class="faq-item">
+        <div class="faq-q">Is it really free? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        <div class="faq-a"><div class="faq-a-inner">Yes. Maintenance Portal runs entirely on free-tier infrastructure &mdash; no credit card required at any layer. It's built for small landlords with 2&ndash;15 units, not for property-management companies with hundreds of units, so the free tiers are more than enough.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How does the tenant privacy actually work? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        <div class="faq-a"><div class="faq-a-inner">Each maintenance request belongs to a specific occupancy period (a TenantAssignment) &mdash; not just to a unit or a tenant. When a tenant's access is checked, the system verifies both that the assignment belongs to them <em>and</em> that it's currently active (based on move-in and move-out dates). After a tenant moves out, their requests return 404 &mdash; even to the new tenant in the same unit. The landlord, meanwhile, keeps permanent access to the full history.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Where are the photos stored? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        <div class="faq-a"><div class="faq-a-inner">Photos go to a dedicated object-storage service, not the database. The browser uploads the file directly to storage using a short-lived, signed URL &mdash; the file bytes never pass through the application server. The database stores only metadata (a reference, size, and content type), and the real file size and type are verified against the storage provider after upload, not just trusted from the browser's claim.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Do tenants get notified when their request is updated? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        <div class="faq-a"><div class="faq-a-inner">Yes. When a landlord changes a request's status, a notification email is queued and sent in the background &mdash; the status change itself returns to the landlord immediately, without waiting for the email to deliver. The tenant gets an email the moment the status moves.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can a tenant see another tenant's requests in the same unit? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        <div class="faq-a"><div class="faq-a-inner">No. This is the core privacy guarantee. A tenant only ever sees requests created under their own occupancy of a unit. Once they move out, even their own past requests become inaccessible to them &mdash; and the next tenant sees none of it. This was verified end-to-end with real accounts.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Is the frontend security real, or just UI? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        <div class="faq-a"><div class="faq-a-inner">The frontend hides things from the screen for convenience &mdash; but the real security is enforced entirely on the server. Every API endpoint checks authorization explicitly, and list endpoints encode the rule directly in the database query so the data is never even fetched if the caller shouldn't see it. A user could bypass the UI and call the API directly; the same rules would still apply.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <div class="container">
+    <div class="cta-box reveal">
+      <h2>Stop tracking maintenance in your texts.</h2>
+      <p>Set up your portfolio in minutes. Your tenants get a private, photo-backed way to report issues &mdash; and you get a permanent record that survives every turnover.</p>
+      <div class="cta-btns">
+        <a data-nav="/register" class="btn btn-light btn-lg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          Create a Landlord account
+        </a>
+        <a data-nav="/login" class="btn btn-lg" style="background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(6px)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          Sign in
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+          Maintenance<b style="color:#fff">Portal</b>
+        </div>
+        <p class="foot-about">Maintenance tracking built for small independent landlords. Replace text-message chaos with a clear, photo-backed record &mdash; with tenant privacy by design.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Product</h5>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#privacy">Privacy model</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h5>Roles</h5>
+        <ul>
+          <li><a href="#roles">For Landlords</a></li>
+          <li><a href="#roles">For Tenants</a></li>
+          <li><a href="#cta">Get started</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h5>Built on</h5>
+        <ul>
+          <li><a href="#cta">React + TypeScript</a></li>
+          <li><a href="#cta">ASP.NET Core API</a></li>
+          <li><a href="#cta">PostgreSQL (Neon)</a></li>
+          <li><a href="#cta">Object storage (B2)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>&copy; 2026 Maintenance Portal &middot; A reference project.</span>
+      <div class="foot-stack">
+        <span>Render</span><span>Vercel</span><span>Neon</span><span>Backblaze B2</span><span>Brevo</span>
+      </div>
+    </div>
+  </div>
+</footer>
