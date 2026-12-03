@@ -1,4 +1,5 @@
 using MaintenancePortal.Api.Common;
+using MaintenancePortal.Core.Authorization;
 using MaintenancePortal.Api.Contracts.MaintenanceRequests;
 using MaintenancePortal.Core.Constants;
 using MaintenancePortal.Core.Entities;
@@ -164,7 +165,7 @@ public class MaintenanceRequestsController : ControllerBase
 			return NotFound();
 		}
 
-		var authorized = IsAuthorized(maintenanceRequest, userId, isLandlord);
+		var authorized = RequestAccessPolicy.CanAccess(maintenanceRequest, userId, isLandlord, DateOnly.FromDateTime(DateTime.UtcNow));
 
 		// 404, not 403, for unauthorized access - avoids confirming the
 		// resource exists to someone who shouldn't see it (handoff doc
@@ -241,26 +242,6 @@ public class MaintenanceRequestsController : ControllerBase
 		return Ok(ToResponse(maintenanceRequest, maintenanceRequest.TenantAssignment.Unit));
 	}
 
-
-	internal static bool IsAuthorized(MaintenanceRequest request, Guid userId, bool isLandlord)
-	{
-		if (isLandlord)
-		{
-			return request.TenantAssignment?.Unit?.Property?.LandlordId == userId;
-		}
-
-		// Tenant: must be THIS request's assignment owner AND that
-		// assignment must currently be active - a moved-out tenant loses
-		// access even to their own former requests (handoff doc section 27,
-		// 44).
-		var today = DateOnly.FromDateTime(DateTime.UtcNow);
-		var assignment = request.TenantAssignment;
-
-		return assignment is not null
-			&& assignment.TenantId == userId
-			&& assignment.MoveInDate <= today
-			&& (assignment.MoveOutDate is null || assignment.MoveOutDate > today);
-	}
 
 	private static MaintenanceRequestResponse ToResponse(MaintenanceRequest r, Core.Entities.Unit unit) => new()
 	{

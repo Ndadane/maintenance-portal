@@ -1,4 +1,5 @@
 using MaintenancePortal.Api.Common;
+using MaintenancePortal.Core.Authorization;
 using MaintenancePortal.Api.Contracts.MaintenanceRequests;
 using MaintenancePortal.Core.Abstractions;
 using MaintenancePortal.Core.Constants;
@@ -163,8 +164,8 @@ public class RequestPhotosController : ControllerBase
 			return null;
 		}
 
-		var authorized = MaintenanceRequestsController.IsAuthorized(
-			request, User.GetUserId(), User.IsInRole(Roles.Landlord));
+		var authorized = RequestAccessPolicy.CanAccess(
+			request, User.GetUserId(), User.IsInRole(Roles.Landlord), DateOnly.FromDateTime(DateTime.UtcNow));
 
 		return authorized ? request : null;
 	}

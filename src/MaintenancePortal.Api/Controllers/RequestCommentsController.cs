@@ -1,4 +1,5 @@
 using MaintenancePortal.Api.Common;
+using MaintenancePortal.Core.Authorization;
 using MaintenancePortal.Api.Contracts.MaintenanceRequests;
 using MaintenancePortal.Core.Constants;
 using MaintenancePortal.Core.Entities;
@@ -86,8 +87,8 @@ public class RequestCommentsController : ControllerBase
 			return null;
 		}
 
-		var authorized = MaintenanceRequestsController.IsAuthorized(
-			request, User.GetUserId(), User.IsInRole(Roles.Landlord));
+		var authorized = RequestAccessPolicy.CanAccess(
+			request, User.GetUserId(), User.IsInRole(Roles.Landlord), DateOnly.FromDateTime(DateTime.UtcNow));
 
 		return authorized ? request : null;
 	}
