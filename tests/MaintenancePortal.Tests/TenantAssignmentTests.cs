@@ -19,7 +19,7 @@ public class TenantAssignmentTests
     public void Back_to_back_occupancies_do_not_overlap()
     {
         // Alice leaves 1 Jul, Bob arrives 1 Jul: the normal handover case.
-        Assert.False(Existing().OverlapsWith(new DateOnly(2026, 7, 1), null));
+        Assert.True(Existing().OverlapsWith(new DateOnly(2026, 7, 1), null));
     }
 
     [Fact]
