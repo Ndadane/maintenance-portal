@@ -82,8 +82,10 @@ with a body like:
 
 ```json
 {
-  "email": "nhlonipho@yahoo.com",
-  "password": "7jKpmmTBqVwAMb_"
+  "email": "your-email@example.com",
+  "password": "<choose-a-strong-password>",
+  "fullName": "Your Name",
+  "role": "Landlord"
 }
 ```
 
