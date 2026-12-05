@@ -68,3 +68,64 @@ jobs:
 
       - name: Security audit (production dependencies)
         run: npm audit --omit=dev --audit-level=high
+
+  docker:
+    name: Docker image (build + smoke test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # A throwaway PostgreSQL that exists only for this job.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: maintenance_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d maintenance_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Build the Docker image
+        run: docker build -t maintenance-portal-api:ci .
+
+      - name: Start the container (like Render would, with PORT set)
+        run: |
+          docker run -d --name api --network host \
+            -e PORT=10000 \
+            -e ConnectionStrings__Default="Host=localhost;Port=5432;Database=maintenance_ci;Username=ci;Password=ci-only-password" \
+            -e Jwt__SigningKey="ci-only-signing-key-not-a-real-secret-0123456789" \
+            -e Database__MigrateOnStartup=true \
+            maintenance-portal-api:ci
+
+      - name: Wait for the API to become ready
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:10000/health/ready; then
+              echo
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API did not become ready. Container logs:"
+          docker logs api
+          exit 1
+
+      - name: Check liveness endpoint
+        run: curl -fsS http://localhost:10000/health
+
+      - name: Check the container is not running as root
+        run: |
+          uid=$(docker exec api id -u)
+          echo "Container user id: $uid"
+          test "$uid" != "0"
+
+      - name: Show container logs (for debugging)
+        if: always()
+        run: docker logs api
