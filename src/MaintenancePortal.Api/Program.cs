@@ -10,6 +10,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using MaintenancePortal.Api.BackgroundServices;
+using MaintenancePortal.Api.HealthChecks;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using MaintenancePortal.Infrastructure.Email;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -97,7 +99,23 @@ builder.Services.AddCors(options =>
 		.AllowAnyHeader()
 		.AllowAnyMethod()));
 
+// ---- Health checks ----
+// "ready" tag = checks that need the outside world (the database).
+builder.Services.AddHealthChecks()
+	.AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
+
 var app = builder.Build();
+
+// ---- Apply pending database migrations on startup (opt-in) ----
+// Off by default so running locally never changes a database unexpectedly.
+// Enabled in deployment with the env var Database__MigrateOnStartup=true.
+// Must run BEFORE role seeding below, which needs the tables to exist.
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+	using var migrationScope = app.Services.CreateScope();
+	var db = migrationScope.ServiceProvider.GetRequiredService<AppDbContext>();
+	await db.Database.MigrateAsync();
+}
 
 // ---- Seed the two fixed roles on startup ----
 // Landlord/Tenant are a fixed, small set (not user-manageable data), so
@@ -127,6 +145,15 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Liveness: "is the process up?" No dependencies checked, so a database blip
+// never makes the platform restart a perfectly healthy API.
+app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false });
+// Readiness: "can it do real work?" Includes the database check.
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+	Predicate = check => check.Tags.Contains("ready")
+});
 
 app.Run();
 
