@@ -1,7 +1,9 @@
+using MaintenancePortal.Api.Common;
 using MaintenancePortal.Api.Contracts.Auth;
 using MaintenancePortal.Core.Abstractions;
 using MaintenancePortal.Core.Constants;
 using MaintenancePortal.Infrastructure.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,13 +15,21 @@ public class AuthController : ControllerBase
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ITokenService _tokenService;
+    private readonly IEmailQueue _emailQueue;
+    private readonly IConfiguration _configuration;
 
     private static readonly string[] AllowedRoles = [Roles.Landlord, Roles.Tenant];
 
-    public AuthController(UserManager<ApplicationUser> userManager, ITokenService tokenService)
+    public AuthController(
+        UserManager<ApplicationUser> userManager,
+        ITokenService tokenService,
+        IEmailQueue emailQueue,
+        IConfiguration configuration)
     {
         _userManager = userManager;
         _tokenService = tokenService;
+        _emailQueue = emailQueue;
+        _configuration = configuration;
     }
 
     [HttpPost("register")]
@@ -87,4 +97,84 @@ public class AuthController : ControllerBase
             Roles = roles
         });
     }
+
+    /// <summary>
+    /// Step 1 of a reset: emails a one-time link. The response is ALWAYS the
+    /// same whether or not the email is registered, so this endpoint can't be
+    /// used to discover which emails have accounts.
+    /// </summary>
+    [HttpPost("forgot-password")]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request)
+    {
+        var user = await _userManager.FindByEmailAsync(request.Email);
+        if (user is not null)
+        {
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var baseUrl = _configuration["Frontend:BaseUrl"] ?? "http://localhost:5173";
+            var link = PasswordResetLinks.Build(baseUrl, user.Email!, token);
+
+            await _emailQueue.EnqueueAsync(new EmailMessage(
+                user.Email!,
+                "Reset your Maintenance Portal password",
+                $"Hi {user.FullName},\n\n" +
+                "We received a request to reset your password. Open this link to choose a new one " +
+                "(it works once and expires in 1 hour):\n\n" +
+                $"{link}\n\n" +
+                "If you didn't ask for this, ignore this email - your password won't change.\n\n" +
+                "- Maintenance Portal"));
+        }
+
+        return Ok(new { message = "If an account with that email exists, we've sent a link to reset the password." });
+    }
+
+    /// <summary>Step 2: the link's token + a new password. Identity verifies the token.</summary>
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword(ResetPasswordRequest request)
+    {
+        const string invalidLink = "This reset link is invalid or has expired. Please request a new one.";
+
+        var user = await _userManager.FindByEmailAsync(request.Email);
+        if (user is null || !PasswordResetLinks.TryDecodeToken(request.Token, out var token))
+        {
+            return BadRequestMessage(invalidLink);
+        }
+
+        var result = await _userManager.ResetPasswordAsync(user, token, request.NewPassword);
+        if (!result.Succeeded)
+        {
+            // A bad/expired/used token gets the generic message; password-rule
+            // failures ("too short" etc.) are safe and useful to show.
+            var tokenProblem = result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.InvalidToken));
+            return BadRequestMessage(tokenProblem
+                ? invalidLink
+                : string.Join(" ", result.Errors.Select(e => e.Description)));
+        }
+
+        return NoContent();
+    }
+
+    /// <summary>Logged-in users change their own password; the current one must be supplied.</summary>
+    [Authorize]
+    [HttpPost("change-password")]
+    public async Task<IActionResult> ChangePassword(ChangePasswordRequest request)
+    {
+        var user = await _userManager.FindByIdAsync(User.GetUserId().ToString());
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        var result = await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
+        if (!result.Succeeded)
+        {
+            return BadRequestMessage(string.Join(" ", result.Errors.Select(e => e.Description)));
+        }
+
+        return NoContent();
+    }
+
+    // Problem(title: ...) puts the text in a "title" field, which is where the
+    // frontend's API client looks for the message to display.
+    private ObjectResult BadRequestMessage(string message) =>
+        Problem(title: message, statusCode: StatusCodes.Status400BadRequest);
 }
