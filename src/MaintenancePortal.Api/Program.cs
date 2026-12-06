@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using MaintenancePortal.Api.BackgroundServices;
 using MaintenancePortal.Api.Common;
+using MaintenancePortal.Core.Security;
 using MaintenancePortal.Api.HealthChecks;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using MaintenancePortal.Infrastructure.Email;
@@ -36,6 +37,12 @@ builder.Services
 		options.Password.RequiredLength = 8;
 		options.Password.RequireNonAlphanumeric = false;
 		options.User.RequireUniqueEmail = true;
+
+		// Account lockout: 5 wrong passwords locks the account for 15 minutes.
+		// This is what stops someone guessing passwords for one account.
+		options.Lockout.AllowedForNewUsers = true;
+		options.Lockout.MaxFailedAccessAttempts = 5;
+		options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
 	})
 	.AddEntityFrameworkStores<AppDbContext>()
 	.AddDefaultTokenProviders()
@@ -52,6 +59,10 @@ builder.Services.Configure<InviteTokenProviderOptions>(o =>
 	o.Name = "InviteTokenProvider";
 	o.TokenLifespan = TimeSpan.FromDays(7);
 });
+
+// At most 3 password-reset emails per address per hour, so nobody can flood
+// someone else's inbox through the public "forgot password" form.
+builder.Services.AddSingleton(new ActionThrottle(3, TimeSpan.FromHours(1), TimeProvider.System));
 
 // ---- JWT settings (Options pattern) ----
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));

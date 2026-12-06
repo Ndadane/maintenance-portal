@@ -126,6 +126,35 @@ jobs:
           echo "Container user id: $uid"
           test "$uid" != "0"
 
+      - name: Lockout smoke test (5 wrong passwords lock the account)
+        run: |
+          base=http://localhost:10000/api/auth
+
+          # post <path> <json>  ->  prints the HTTP status code
+          post() {
+            curl -s -o /dev/null -w "%{http_code}" -X POST "$base/$1" \
+              -H "Content-Type: application/json" -d "$2"
+          }
+
+          # expect <description> <expected> <actual>
+          expect() {
+            echo "$1: expected $2, got $3"
+            test "$2" = "$3"
+          }
+
+          good='{"email":"lockout-test@example.com","password":"Correct1Pass"}'
+          bad='{"email":"lockout-test@example.com","password":"Wrong1Pass"}'
+
+          expect "register"             200 "$(post register '{"email":"lockout-test@example.com","password":"Correct1Pass","fullName":"Lockout Test","role":"Tenant"}')"
+          expect "login (correct)"      200 "$(post login "$good")"
+
+          for i in 1 2 3 4 5; do
+            expect "wrong password #$i" 401 "$(post login "$bad")"
+          done
+
+          # The account is now locked: even the CORRECT password must be refused.
+          expect "login while locked"   401 "$(post login "$good")"
+
       - name: Show container logs (for debugging)
         if: always()
         run: docker logs api
