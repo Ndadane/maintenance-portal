@@ -9,7 +9,7 @@ export interface AssignTenantResponse {
 	moveInDate: string
 	moveOutDate: string | null
 	tenantWasAutoCreated: boolean
-	temporaryPassword?: string
+	emailQueued?: boolean
 }
 
 export const landlordApi = {

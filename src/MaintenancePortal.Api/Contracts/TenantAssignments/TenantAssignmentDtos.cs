@@ -27,11 +27,12 @@ public class TenantAssignmentResponse
 	public bool TenantWasAutoCreated { get; set; }
 
 	/// <summary>
-	/// Only populated when TenantWasAutoCreated is true. There's no email
-	/// invite flow yet (that's Phase 6) - the landlord needs to pass this to
-	/// the tenant directly for now so they can log in and change it.
+	/// True when an email (an invitation for a new account, or a notice for an
+	/// existing one) was queued for the tenant. Delivery is asynchronous, so
+	/// this means "queued", not "delivered". No password is ever returned: new
+	/// tenants set their own through the emailed link.
 	/// </summary>
-	public string? TemporaryPassword { get; set; }
+	public bool EmailQueued { get; set; }
 }
 
 public class EndAssignmentRequest

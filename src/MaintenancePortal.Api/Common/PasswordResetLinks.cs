@@ -12,11 +12,14 @@ namespace MaintenancePortal.Api.Common;
 /// </summary>
 public static class PasswordResetLinks
 {
-	public static string Build(string frontendBaseUrl, string email, string token)
+	public static string Build(string frontendBaseUrl, string email, string token, bool invite = false)
 	{
 		var encodedToken = Base64Url.EncodeToString(Encoding.UTF8.GetBytes(token));
+		// invite=1 lets the page greet a new tenant ("set your password")
+		// instead of showing the plain "choose a new password" wording.
+		var inviteFlag = invite ? "&invite=1" : string.Empty;
 		return $"{frontendBaseUrl.TrimEnd('/')}/reset-password" +
-			   $"?email={Uri.EscapeDataString(email)}&token={encodedToken}";
+			   $"?email={Uri.EscapeDataString(email)}{inviteFlag}&token={encodedToken}";
 	}
 
 	/// <summary>Returns false (instead of throwing) for anything that isn't a valid encoded token.</summary>
