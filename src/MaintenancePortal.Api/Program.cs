@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using MaintenancePortal.Api.BackgroundServices;
+using MaintenancePortal.Api.Common;
 using MaintenancePortal.Api.HealthChecks;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using MaintenancePortal.Infrastructure.Email;
@@ -37,10 +38,20 @@ builder.Services
 		options.User.RequireUniqueEmail = true;
 	})
 	.AddEntityFrameworkStores<AppDbContext>()
-	.AddDefaultTokenProviders();
+	.AddDefaultTokenProviders()
+	.AddTokenProvider<InviteTokenProvider<ApplicationUser>>(InviteTokens.ProviderName);
 
 // Password-reset links stay valid for 1 hour (Identity's default is 1 day).
 builder.Services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromHours(1));
+
+// Tenant invitations live longer (7 days): a new tenant may not read their
+// email for a while. Own Name so these tokens are also cryptographically
+// separate from reset tokens.
+builder.Services.Configure<InviteTokenProviderOptions>(o =>
+{
+	o.Name = "InviteTokenProvider";
+	o.TokenLifespan = TimeSpan.FromDays(7);
+});
 
 // ---- JWT settings (Options pattern) ----
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));

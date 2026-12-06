@@ -140,12 +140,25 @@ public class AuthController : ControllerBase
         }
 
         var result = await _userManager.ResetPasswordAsync(user, token, request.NewPassword);
+
+        // Invitation links carry a different, longer-lived token (7 days vs 1
+        // hour). If the normal check rejected the token, see whether it is a
+        // valid invitation token; if so, swap it for a fresh standard reset
+        // token internally and finish the same way. Setting the password
+        // changes the user's security stamp, which also kills the invitation
+        // token - so an invitation link works only once.
+        if (!result.Succeeded && HasInvalidToken(result) &&
+            await _userManager.VerifyUserTokenAsync(user, InviteTokens.ProviderName, InviteTokens.Purpose, token))
+        {
+            var standardToken = await _userManager.GeneratePasswordResetTokenAsync(user);
+            result = await _userManager.ResetPasswordAsync(user, standardToken, request.NewPassword);
+        }
+
         if (!result.Succeeded)
         {
             // A bad/expired/used token gets the generic message; password-rule
             // failures ("too short" etc.) are safe and useful to show.
-            var tokenProblem = result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.InvalidToken));
-            return BadRequestMessage(tokenProblem
+            return BadRequestMessage(HasInvalidToken(result)
                 ? invalidLink
                 : string.Join(" ", result.Errors.Select(e => e.Description)));
         }
@@ -172,6 +185,9 @@ public class AuthController : ControllerBase
 
         return NoContent();
     }
+
+    private static bool HasInvalidToken(IdentityResult result) =>
+        result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.InvalidToken));
 
     // Problem(title: ...) puts the text in a "title" field, which is where the
     // frontend's API client looks for the message to display.

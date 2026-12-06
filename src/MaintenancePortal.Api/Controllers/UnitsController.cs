@@ -1,6 +1,7 @@
 using MaintenancePortal.Api.Common;
 using MaintenancePortal.Api.Contracts.TenantAssignments;
 using MaintenancePortal.Api.Contracts.Units;
+using MaintenancePortal.Core.Abstractions;
 using MaintenancePortal.Core.Constants;
 using MaintenancePortal.Core.Entities;
 using MaintenancePortal.Infrastructure.Data;
@@ -9,6 +10,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 
 namespace MaintenancePortal.Api.Controllers;
 
@@ -19,11 +21,19 @@ public class UnitsController : ControllerBase
 {
 	private readonly AppDbContext _db;
 	private readonly UserManager<ApplicationUser> _userManager;
+	private readonly IEmailQueue _emailQueue;
+	private readonly IConfiguration _configuration;
 
-	public UnitsController(AppDbContext db, UserManager<ApplicationUser> userManager)
+	public UnitsController(
+		AppDbContext db,
+		UserManager<ApplicationUser> userManager,
+		IEmailQueue emailQueue,
+		IConfiguration configuration)
 	{
 		_db = db;
 		_userManager = userManager;
+		_emailQueue = emailQueue;
+		_configuration = configuration;
 	}
 
 	[HttpPost("properties/{propertyId:guid}/units")]
@@ -110,24 +120,21 @@ public class UnitsController : ControllerBase
 
 		var tenantUser = await _userManager.FindByEmailAsync(request.TenantEmail);
 		var tenantWasAutoCreated = false;
-		string? temporaryPassword = null;
 
 		if (tenantUser is null)
 		{
-			// Decision: auto-create a placeholder Tenant account rather than
-			// rejecting the assignment. No invite email is sent yet (that's
-			// Phase 6) - the landlord must pass the temporary password to
-			// the tenant themselves for now.
-			temporaryPassword = GenerateTemporaryPassword();
-
+			// Decision: auto-create the Tenant account with NO password at
+			// all, rather than rejecting the assignment. The tenant chooses
+			// their own through the invitation email sent below, so no
+			// password ever exists for a landlord (or anyone) to see or relay.
 			tenantUser = new ApplicationUser
 			{
 				UserName = request.TenantEmail,
 				Email = request.TenantEmail,
-				FullName = request.TenantEmail // placeholder - tenant can update this after first login
+				FullName = request.TenantEmail // placeholder
 			};
 
-			var createResult = await _userManager.CreateAsync(tenantUser, temporaryPassword);
+			var createResult = await _userManager.CreateAsync(tenantUser);
 			if (!createResult.Succeeded)
 			{
 				return BadRequest(createResult.Errors.Select(e => e.Description));
@@ -157,6 +164,10 @@ public class UnitsController : ControllerBase
 		_db.TenantAssignments.Add(assignment);
 		await _db.SaveChangesAsync();
 
+		// Queued only after the assignment is safely saved. Like the status
+		// emails, this is fire-and-forget: the response doesn't wait for it.
+		await QueueTenantEmailAsync(tenantUser, unit, assignment, tenantWasAutoCreated);
+
 		return StatusCode(StatusCodes.Status201Created, new TenantAssignmentResponse
 		{
 			Id = assignment.Id,
@@ -166,7 +177,7 @@ public class UnitsController : ControllerBase
 			MoveInDate = assignment.MoveInDate,
 			MoveOutDate = assignment.MoveOutDate,
 			TenantWasAutoCreated = tenantWasAutoCreated,
-			TemporaryPassword = temporaryPassword
+			EmailQueued = true
 		});
 	}
 
@@ -206,12 +217,39 @@ public class UnitsController : ControllerBase
 		});
 	}
 
-	private static string GenerateTemporaryPassword()
+	private async Task QueueTenantEmailAsync(
+		ApplicationUser tenant, Unit unit, TenantAssignment assignment, bool isNewAccount)
 	{
-		// Satisfies Identity's configured password policy (>= 8 chars,
-		// mixed case, includes a digit and symbol) without needing the
-		// tenant to have set anything themselves yet.
-		return $"Tmp{Guid.NewGuid():N}"[..14] + "9!";
+		var landlord = await _userManager.FindByIdAsync(User.GetUserId().ToString());
+		var landlordName = string.IsNullOrWhiteSpace(landlord?.FullName) ? "Your landlord" : landlord.FullName;
+		var baseUrl = (_configuration["Frontend:BaseUrl"] ?? "http://localhost:5173").TrimEnd('/');
+		var where = $"{unit.Property!.Name}, unit {unit.UnitLabel}";
+		var moveIn = assignment.MoveInDate.ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
+
+		if (isNewAccount)
+		{
+			var token = await _userManager.GenerateUserTokenAsync(tenant, InviteTokens.ProviderName, InviteTokens.Purpose);
+			var link = PasswordResetLinks.Build(baseUrl, tenant.Email!, token, invite: true);
+
+			await _emailQueue.EnqueueAsync(new EmailMessage(
+				tenant.Email!,
+				"You've been invited to the Maintenance Portal",
+				$"Hi,\n\n{landlordName} has added you as a tenant at {where}, starting {moveIn}.\n\n" +
+				"Open this link to set your password and activate your account (it works once and is valid for 7 days):\n\n" +
+				$"{link}\n\n" +
+				"Once you're in, you can report maintenance problems with photos and follow their progress.\n\n" +
+				$"If the link has expired, request a fresh one here: {baseUrl}/forgot-password\n\n" +
+				"- Maintenance Portal"));
+		}
+		else
+		{
+			await _emailQueue.EnqueueAsync(new EmailMessage(
+				tenant.Email!,
+				"You've been added to a unit on the Maintenance Portal",
+				$"Hi {tenant.FullName},\n\n{landlordName} has added you as a tenant at {where}, starting {moveIn}.\n\n" +
+				$"Log in here to report and track maintenance requests: {baseUrl}/login\n\n" +
+				"- Maintenance Portal"));
+		}
 	}
 
 	private static UnitResponse ToResponse(Unit u) => new()

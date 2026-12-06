@@ -10,6 +10,9 @@ export function ResetPasswordPage() {
     const [params] = useSearchParams()
     const email = params.get("email")
     const token = params.get("token")
+    // Links from tenant invitation emails carry invite=1: greet a new user
+    // ("set your password") instead of the plain reset wording.
+    const isInvite = params.get("invite") === "1"
 
     const [password, setPassword] = useState("")
     const [confirm, setConfirm] = useState("")
@@ -56,8 +59,8 @@ export function ResetPasswordPage() {
     if (done) {
         return (
             <FormShell
-                title="Password updated"
-                lead="You can now log in with your new password."
+                title={isInvite ? "You're all set" : "Password updated"}
+                lead={isInvite ? "Your account is active. Log in with your new password." : "You can now log in with your new password."}
                 error={null}
                 onSubmit={(e) => e.preventDefault()}
             >
@@ -70,8 +73,8 @@ export function ResetPasswordPage() {
 
     return (
         <FormShell
-            title="Choose a new password"
-            lead={`Setting a new password for ${email}.`}
+            title={isInvite ? "Welcome! Set your password" : "Choose a new password"}
+            lead={isInvite ? `Choose a password to activate your account for ${email}.` : `Setting a new password for ${email}.`}
             error={error}
             onSubmit={handleSubmit}
             footer={

@@ -51,6 +51,32 @@ public class PasswordResetLinksTests
 	}
 
 	[Fact]
+	public void Invitation_links_are_marked_so_the_page_can_welcome_a_new_tenant()
+	{
+		var link = PasswordResetLinks.Build("https://app.example.com", "user@example.com", "token", invite: true);
+
+		Assert.Contains("&invite=1&token=", link);
+	}
+
+	[Fact]
+	public void Normal_reset_links_are_not_marked_as_invitations()
+	{
+		var link = PasswordResetLinks.Build("https://app.example.com", "user@example.com", "token");
+
+		Assert.DoesNotContain("invite", link);
+	}
+
+	[Fact]
+	public void Invitation_token_still_round_trips_with_the_flag_present()
+	{
+		var link = PasswordResetLinks.Build("https://app.example.com", "user@example.com", RealisticToken, invite: true);
+		var encoded = link[(link.IndexOf("token=", StringComparison.Ordinal) + "token=".Length)..];
+
+		Assert.True(PasswordResetLinks.TryDecodeToken(encoded, out var decoded));
+		Assert.Equal(RealisticToken, decoded);
+	}
+
+	[Fact]
 	public void A_trailing_slash_on_the_base_url_does_not_double_up()
 	{
 		var link = PasswordResetLinks.Build("https://app.example.com/", "user@example.com", "token");

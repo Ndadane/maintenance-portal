@@ -94,9 +94,9 @@ export function LandlordDashboard() {
         try {
             const res = await landlordApi.assignTenant(assignUnitId, tenantEmail, moveInDate)
             setAssignResult(
-                res.temporaryPassword
-                    ? `Tenant account created. Temporary password: ${res.temporaryPassword} (relay this to the tenant)`
-                    : "Tenant assigned.",
+                res.tenantWasAutoCreated
+                    ? `Invitation sent to ${res.tenantEmail}. They'll get an email with a link to set their own password. If it doesn't arrive, they can use "Forgot password" on the log-in page.`
+                    : `Tenant assigned. ${res.tenantEmail} has been notified by email.`,
             )
             setTenantEmail("")
             setMoveInDate("")
