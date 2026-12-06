@@ -1,8 +1,11 @@
-import { Routes, Route, Navigate } from "react-router-dom"
+import { Routes, Route, Navigate, Link } from "react-router-dom"
 import { useAuth } from "./auth/useAuth"
 import { ProtectedRoute } from "./auth/ProtectedRoute"
 import { LoginPage } from "./pages/LoginPage"
 import { RegisterPage } from "./pages/RegisterPage"
+import { ForgotPasswordPage } from "./pages/ForgotPasswordPage"
+import { ResetPasswordPage } from "./pages/ResetPasswordPage"
+import { ChangePasswordPage } from "./pages/ChangePasswordPage"
 import { LandlordDashboard } from "./pages/LandlordDashboard"
 import { TenantView } from "./pages/TenantView"
 import { RequestDetailPage } from "./pages/RequestDetailPage"
@@ -33,6 +36,12 @@ function Header() {
                         {isLandlord ? "Landlord" : "Tenant"}
                     </span>
                     <span className="hidden text-sm text-muted sm:inline">{user.fullName}</span>
+                    <Link
+                        to="/account/password"
+                        className="text-sm text-muted transition hover:text-brand"
+                    >
+                        Password
+                    </Link>
                     <button
                         onClick={logout}
                         className="rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink transition hover:border-brand/40 hover:text-brand"
@@ -53,6 +62,16 @@ export default function App() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route
+                    path="/account/password"
+                    element={
+                        <RequireAnyRole>
+                            <ChangePasswordPage />
+                        </RequireAnyRole>
+                    }
+                />
                 <Route
                     path="/landlord"
                     element={

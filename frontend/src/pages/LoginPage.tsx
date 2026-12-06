@@ -43,6 +43,9 @@ export function LoginPage() {
         >
             <TextField label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
             <TextField label="Password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+            <Link to="/forgot-password" className="-mt-2 self-end text-sm font-medium text-brand hover:underline">
+                Forgot password?
+            </Link>
             <button type="submit" disabled={loading} className="mp-btn mp-btn-primary mt-1 w-full justify-center">
                 {loading ? "Logging in…" : "Log in"}
             </button>
