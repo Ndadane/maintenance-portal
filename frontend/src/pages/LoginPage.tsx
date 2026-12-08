@@ -5,7 +5,7 @@ import { ApiError } from "../api/client"
 import { FormShell, TextField } from "../components/FormShell"
 
 export function LoginPage() {
-    const { login, isLandlord } = useAuth()
+    const { login, sessionExpired } = useAuth()
     const navigate = useNavigate()
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
@@ -17,8 +17,10 @@ export function LoginPage() {
         setError(null)
         setLoading(true)
         try {
-            await login(email, password)
-            navigate(isLandlord ? "/landlord" : "/tenant")
+            // login() hands back the user it just stored. Reading isLandlord from
+            // the hook here would give the value from before login finished.
+            const loggedIn = await login(email, password)
+            navigate(loggedIn.roles.includes("Landlord") ? "/landlord" : "/tenant")
         } catch (err) {
             setError(err instanceof ApiError ? err.message : "Something went wrong. Try again.")
         } finally {
@@ -30,6 +32,7 @@ export function LoginPage() {
         <FormShell
             title="Log in"
             lead="Welcome back. Sign in to manage your maintenance requests."
+            notice={sessionExpired ? "Your session has expired. Please log in again." : undefined}
             error={error}
             onSubmit={handleSubmit}
             footer={

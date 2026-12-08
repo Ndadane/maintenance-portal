@@ -10,7 +10,9 @@ export interface AuthContextValue {
 	user: AuthUser | null
 	isLandlord: boolean
 	isTenant: boolean
-	login: (email: string, password: string) => Promise<void>
+	// true when the person was logged out because their session ran out
+	sessionExpired: boolean
+	login: (email: string, password: string) => Promise<AuthUser>
 	register: (email: string, password: string, fullName: string, role: "Landlord" | "Tenant") => Promise<void>
 	logout: () => void
 }

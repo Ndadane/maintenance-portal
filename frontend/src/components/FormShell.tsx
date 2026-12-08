@@ -5,6 +5,7 @@ import { BrandMark } from "./BrandMark"
 export function FormShell({
     title,
     lead,
+    notice,
     error,
     onSubmit,
     children,
@@ -12,6 +13,7 @@ export function FormShell({
 }: {
     title: string
     lead?: string
+    notice?: string
     error: string | null
     onSubmit: (e: FormEvent) => void
     children: ReactNode
@@ -32,6 +34,11 @@ export function FormShell({
                 </Link>
                 <h1 className="text-2xl font-bold tracking-tight text-ink">{title}</h1>
                 {lead ? <p className="mt-1 text-sm text-muted">{lead}</p> : <div className="h-5" />}
+                {notice && (
+                    <p role="status" className="mt-4 rounded-lg border border-brand/20 bg-brand-soft px-3 py-2 text-sm font-medium text-brand">
+                        {notice}
+                    </p>
+                )}
                 <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
                     {children}
                     {error && (

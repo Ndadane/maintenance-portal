@@ -1,26 +1,37 @@
-import { useState, type ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { api } from "../api/client"
 import type { AuthResponse } from "../api/types"
 import { AuthContext, type AuthUser } from "./useAuth"
-
-function loadUser(): AuthUser | null {
-	const raw = localStorage.getItem("user")
-	return raw ? (JSON.parse(raw) as AuthUser) : null
-}
+import { clearSession, readStoredSession, saveSession, SESSION_EXPIRED_EVENT } from "./session"
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-	const [user, setUser] = useState<AuthUser | null>(loadUser)
+	// Read storage once, on first render.
+	const [initial] = useState(readStoredSession)
+	const [user, setUser] = useState<AuthUser | null>(initial.user)
+	const [sessionExpired, setSessionExpired] = useState(initial.expired)
 
-	function store(res: AuthResponse) {
-		localStorage.setItem("token", res.token)
+	// The API client announces a dead token; dropping the user here makes
+	// ProtectedRoute / RequireAnyRole send them to /login by themselves.
+	useEffect(() => {
+		function onExpired() {
+			setUser(null)
+			setSessionExpired(true)
+		}
+		window.addEventListener(SESSION_EXPIRED_EVENT, onExpired)
+		return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired)
+	}, [])
+
+	function store(res: AuthResponse): AuthUser {
 		const authUser = { email: res.email, fullName: res.fullName, roles: res.roles }
-		localStorage.setItem("user", JSON.stringify(authUser))
+		saveSession(res.token, authUser)
 		setUser(authUser)
+		setSessionExpired(false)
+		return authUser
 	}
 
 	async function login(email: string, password: string) {
 		const res = await api.post<AuthResponse>("/auth/login", { email, password })
-		store(res)
+		return store(res)
 	}
 
 	async function register(email: string, password: string, fullName: string, role: "Landlord" | "Tenant") {
@@ -29,16 +40,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	}
 
 	function logout() {
-		localStorage.removeItem("token")
-		localStorage.removeItem("user")
+		clearSession()
 		setUser(null)
+		setSessionExpired(false)
 	}
 
 	const isLandlord = user?.roles.includes("Landlord") ?? false
 	const isTenant = user?.roles.includes("Tenant") ?? false
 
 	return (
-		<AuthContext.Provider value={{ user, isLandlord, isTenant, login, register, logout }}>
+		<AuthContext.Provider value={{ user, isLandlord, isTenant, sessionExpired, login, register, logout }}>
 			{children}
 		</AuthContext.Provider>
 	)
